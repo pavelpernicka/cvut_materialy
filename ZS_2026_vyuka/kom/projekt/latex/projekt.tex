@@ -1,0 +1,320 @@
+\documentclass[10pt,a4paper,landscape]{article}
+\usepackage[margin=15mm,top=13mm,bottom=15mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage[czech]{babel}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,caption,enumitem,fancyhdr}
+\usepackage{amsmath}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{tikz}
+\setlength{\emergencystretch}{8em}
+\definecolor{nadpis}{HTML}{2874A6}
+\definecolor{popisek}{HTML}{455A64}
+\titleformat{\section}{\Large\color{nadpis}\bfseries}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{0pt}{7pt}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{6pt}
+\captionsetup{font={small},labelfont=bf,textfont=it,skip=4pt,hypcap=false}
+\setlist{nosep,leftmargin=1.5em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[L]{\small Pavel Pernička -- projekt BPC-KOM}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ramecek}[4]{\draw[red!85!black,line width=0.8pt] (#1,#2) rectangle (#3,#4);}
+\newcommand{\znacky}[2]{\expandafter\def\csname znacky@#1\endcsname{#2}}
+\znacky{01_icmp_prehled.png}{\ramecek{.505}{.29}{.985}{.45}}
+\znacky{02_icmp_mtu.png}{\ramecek{.022}{.66}{.60}{.89}\ramecek{.022}{.22}{.38}{.345}}
+\znacky{03_dns_tcp.png}{\ramecek{.505}{.59}{.985}{.79}\ramecek{.505}{.03}{.985}{.29}}
+\znacky{04_dns_odpoved.png}{\ramecek{.025}{.34}{.72}{.91}}
+\znacky{05_spf_txt.png}{\ramecek{.05}{.19}{.97}{.30}}
+\znacky{06_dmarc_tok.png}{\ramecek{.505}{.505}{.99}{.58}\ramecek{.505}{.365}{.99}{.44}}
+\znacky{07_dmarc_txt.png}{\ramecek{.065}{.17}{.94}{.28}}
+\znacky{08_dkim_tok.png}{\ramecek{.505}{.505}{.99}{.58}\ramecek{.505}{.365}{.99}{.44}}
+\znacky{09_dkim_txt.png}{\ramecek{.075}{.015}{.65}{.39}}
+\znacky{10_dhcpv6_tok.png}{\ramecek{.635}{.025}{.77}{.61}}
+\znacky{11_dhcpv6_parametry.png}{\ramecek{.07}{.69}{.42}{.84}\ramecek{.09}{.385}{.65}{.535}\ramecek{.07}{.175}{.72}{.23}}
+\znacky{12_sifra_dhcpv6.png}{\ramecek{.74}{.04}{.975}{.97}}
+\znacky{13_klic_icmp.png}{\ramecek{.74}{.04}{.975}{.97}}
+\znacky{14_dns_graf.pdf}{\ramecek{.36}{.64}{.98}{.86}\ramecek{.36}{.43}{.98}{.64}\ramecek{.36}{.07}{.98}{.36}}
+\znacky{15_dmarc_graf.pdf}{\ramecek{.29}{.63}{.86}{.85}\ramecek{.29}{.42}{.86}{.63}\ramecek{.29}{.04}{.86}{.35}}
+\newcommand{\obr}[3][\linewidth]{\par\vspace{3pt}{\centering
+\begin{tikzpicture}
+\node[anchor=south west,inner sep=0] (snimek) at (0,0) {\includegraphics[width=#1]{obrazky/#2}};
+\begin{scope}[x={(snimek.south east)},y={(snimek.north west)}]
+\ifcsname znacky@#2\endcsname\csname znacky@#2\endcsname\fi
+\end{scope}\end{tikzpicture}
+\captionof{figure}{#3}\par}\vspace{3pt}}
+\newcommand{\field}[2]{\textbf{#1} & #2\\}
+\newenvironment{zjisteni}{\par\noindent\tabularx{\linewidth}{@{}p{7.4cm}Y@{}}}{\endtabularx\par}
+\hypersetup{pdftitle={Analýza síťové komunikace Wednesday 0800},pdfauthor={Pavel Pernička},pdfsubject={Projekt BPC-KOM}}
+\begin{document}
+{\LARGE\color{nadpis}\bfseries Projekt BPC-KOM}\par
+\vspace{2mm}
+\begin{tabularx}{0.72\linewidth}{|p{7cm}|Y|}
+\hline
+Vaše jméno & Pavel Pernička\\\hline
+VUT ID & 296283\\\hline
+Vypracovaný lab (označení) & Projekt\\\hline
+\end{tabularx}
+\vspace{4mm}
+
+\section{ICMP a nepovolená fragmentace}
+V první části záznamu komunikace vidíme, že zařízení s IP adresou \code{192.168.19.131} ověřuje zařízení s adresou \code{1.0.0.1}. První ICMP požadavek se nepodaří doručit kvůli délce. Potom se pošle druhý požadavek s menší velikostí a ten již dostane odpověď. 
+\obr{01_icmp_prehled.png}{Pakety 1--4 typu protokolu ICMP}
+\begin{zjisteni}
+\field{Aplikační a transportní vrstva}{ICMP je protokol síťové vrstvy, } \field{Síťová vrstva a adresy}{používá se protokol ICMP na IPV4, dotaz z \code{192.168.19.131} na \code{1.0.0.1}, chybu posílá \code{192.168.19.2}.} \field{Zabezpečení dat}{Přenos není nijak šifrovaný z podstaty ICMP} \field{Obsah datové části}{Echo přenáší text \code{The key is:} s klíčem zapsaným hexadecimálně (53746576656e20476572726172642020) a doplnění mezerami}
+\end{zjisteni}
+\subsection*{Popis průběhu komunikace}
+\textbf{Paket 1} je Echo request a jeho velikost je 1500 B: 20 B tvoří IPv4 hlavička, 8 B ICMP hlavička a 1472 B data. Má nastaven příznak \textbf{DF (Don't Fragment)}, kvůli kterému dostáváme odpověď v následujícím paketu.
+
+\textbf{Paket 2} je od směrovače s adresou \code{192.168.19.2}. Kvůli nastavenému MTU nižšímu, než je délka předchozího paketu se jej nepodaří odeslat v celku, byla by potřeba frakmentace, která je ale příznakem zakázána. Tím pádem je ten paket zahozen a vráceno ICMP Destination unreachable (Fragmentation needed).
+\par\noindent
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt} \obr{02_icmp_mtu.png}{Detail paketu 2. Zvýrazněný typ chyby, kód chyby a MTU dalšího skoku}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt} Chybová odpověď obsahuje vlastní IPv4 a ICMP hlavičky, MTU a \textbf{20 B z původní IPv4 hlavičky a prvních 8 B původní ICMP zprávy}. Podle nich lze poznat, ke kterému požadavku chyba patří.
+
+\textbf{Paket 3} je nový Echo request o velikosti 1280 B, s 1252 B dat.
+
+\textbf{Paket 4} je pak odpověď na předchozí, menší požadavek
+\end{minipage}\par
+
+\newpage
+\section{DNS: TXT záznamy domény python.org}
+V paketech 5 až 15 se klient připojuje k DNS serveru a táže se na TXT záznamy domény \code{python.org}. Odpověď obsahuje TXT typu SPF, tedy pravidla pro odesílání pošty a dalších 12 záznamů, převážně ověřovacích kódů pro služby jako Google nebo Microsoft, třeba pro ověření vlastnictví domény.
+\begin{zjisteni}
+\field{Protokol aplikační vrstvy}{DNS}
+\field{Transportní protokol a porty}{TCP, port klienta je 40015, u serveru standardně používaný DNS port 53.}
+\field{Síťová vrstva a adresy}{IPv4, klient \code{192.168.19.131}, DNS server \code{1.0.0.1}.}
+\field{Zabezpečení dat}{DNS je přenášeno bez jakéhokoliv šifrování.}
+\end{zjisteni}
+\par\noindent
+\begin{minipage}[t]{0.46\linewidth}
+\vspace{0pt}
+\obr{14_dns_graf.pdf}{Graf prvního DNS/TCP spojení. V rámečsích je odděleno napřed navázání spojení, pak dotaz a odpověď a nakonec ukončení spojení}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.52\linewidth}
+\vspace{0pt}\raggedright
+\subsection*{Popis průběhu komunikace}
+\textbf{Navázání (5--7):} Proběhne třícestný handshake, tedy klient odešle SYN, server odpoví SYN/ACK a klient pak potvrdí spojení pomocí ACK v paketu 7.
+
+\textbf{Přenos DNS (8--11):} Klient odešle dotaz na \code{python.org}. Server potvrdí přijetí TCP dat pomocí ACK a v paketu 10 vrátí DNS odpověď. Klient ji potom potvrdí ACK. Dotaz i odpověď mají stejné DNS ID \code{0xf907}.
+
+\textbf{Ukončení (12--15):} Klient odešle FIN/ACK, server potvrdí jeho FIN pomocí ACK a v dalším paketu odešle vlastní FIN/PSH/ACK. Klient jej potvrdí posledním ACK v paketu 15. Spojení je tímto uzavřeno v obou směrech.
+\end{minipage}\par
+
+\newpage
+\section*{DNS: obsah odpovědi na python.org}
+\par\noindent
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt}
+\obr{04_dns_odpoved.png}{Hlavička DNS odpovědi extrahovaná z paketu 10}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt}\raggedright
+Odpověď je bez chyby (No error) a obsahuje \textbf{13 TXT záznamů}. Klient požádal o rekurzi (RD), server ji podporuje (RA). Odpověď není autoritativní (AA = 0).
+
+DNS zpráva má 983 B. V TCP jí předchází dvoubajtová délka, celkem tedy paket 10 přenáší 985 B TCP dat. Paket 11 je správně potvrzuje hodnotou ACK = 986, 1 B před daty spotřeboval SYN serveru.
+\end{minipage}\par
+\subsection*{Obsah datové části}
+Záznam začínající \code{v=spf1} určuje, které SMTP servery smějí odesílat emailové zprávy s použitím dané domény. Více jsou jednotlivé části pravidla rozepsány v tabulce
+\obr[0.90\linewidth]{05_spf_txt.png}{SPF záznam v paketu 10. Rámeček označuje celý řetězec od \texttt{v=spf1} po \texttt{\string~all}; text má 132 B.}
+\begin{tabularx}{\linewidth}{@{}p{8cm}Y@{}}
+\toprule\textbf{Část záznamu} & \textbf{Význam}\\\midrule
+\code{mx} & Povoluje poštovní servery uvedené v MX záznamech domény.\\
+\code{ip4:188.166.95.178/32} & Povoluje uvedenou IPv4 adresu.\\
+\code{ip6:2a03:b0c0:2:d0::71:1} & Povoluje uvedenou IPv6 adresu.\\
+\code{include:stspg-customer.com}\newline\code{include:_spf.google.com}\newline\code{include:mailgun.org} & Zahrnují SPF pravidla těchto tří domén.\\
+\code{~all} & Ostatní odesílatelé dostanou výsledek softfail, maily s touto doménou odeslané z nich pmohou skončit ve spamu\\\bottomrule
+\end{tabularx}
+
+A dalších 12 TXT záznamů obsahuje převážně ověřovací řetězce pro služby...
+
+\newpage
+\section{DNS: politika DMARC}
+Další spojení v paketech 16--26, slouží ke zjištění DMARC politiky domény \code{python.org}. Klient se zde ptá na TXT záznam \code{_dmarc.python.org}. Politika DMARC se používá k ochraně emailových adres z této domény proti podvržení odesilatele. Kontrola typicky probíhá na straně přijímacího mail serveru, který pomocí mechanismů SPF a DKIM ověřuje původ zprávy a na základě právě DMARC rozhoduje, jak s podezřelou zprávou naložit.
+
+\begin{zjisteni}
+\field{Protokol aplikační vrstvy}{DNS}
+\field{Transportní protokol a porty}{TCP, klientský port 42573, serverový port 53}
+\field{Síťová vrstva a adresy}{IPv4, klient \code{192.168.19.131}, DNS server \code{1.0.0.1}}
+\field{Zabezpečení dat}{Stejně jako u předchozího spojení není DNS přenos šifrovaný ani nijak chráněný proti podvržení dat.}
+\end{zjisteni}
+\par\noindent
+\begin{minipage}[t]{0.40\linewidth}
+\vspace{0pt}
+\obr{15_dmarc_graf.pdf}{Graf toku DMARC z Wiresharku, v rámečcích postupně  handshake, dotaz s odpovědí a ukončení}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\linewidth}
+\vspace{0pt}\raggedright
+\subsection*{Popis průběhu komunikace}
+\textbf{Navázání (pakety 16--18):} Klient odešle SYN, server odpoví SYN/ACK a klient potvrdí spojení ACK.
+
+\textbf{Přenos DNS (19--22):} Klient odešle dotaz, server jej potvrdí ACK v paketu 20 a vrátí odpověď. Klient pak odpověď potvrdí ACK v paketu 22. DNS ID je \code{0x274e}. V odpověďi je pouze jeden TXT záznam a ten má \textbf{TTL 3600 s} (obsah rozeberu separátně).
+
+\textbf{Ukončení (23--26):} Klient pošle FIN/ACK (23), server jej potvrdí ACK (24) a odešle vlastní FIN/PSH/ACK (25, bez dat). Klient potvrzuje ACK (26), čímž je spojení ukončeno.
+\end{minipage}\par
+
+\newpage
+\section*{DNS: obsah DMARC záznamu}
+\obr[0.95\linewidth]{06_dmarc_tok.png}{Vyfiltrovaný TCP stream z předchozího obrázku, zvýrazněný je dotaz na DNS záznam a odpověď před nimi je handshake a za nimi potvrzení a ukončení spojení.}
+\obr{07_dmarc_txt.png}{Obsah DMARC záznamu}
+\begin{tabularx}{\linewidth}{@{}p{4.5cm}Y@{}}
+\toprule\textbf{Část záznamu} & \textbf{Význam}\\\midrule
+\code{v=DMARC1} & Označení DMARC záznamu.\\
+\code{p=none; sp=none} & Pro doménu a její subdomény se nepožaduje odmítnutí ani quarantine (označení podezřelé zprávy) zpráv při selhání DMARC.\\
+\code{rua=mailto:...} & Agregované reporty se statistikami a IP adresami serverů, co posílají za tuto doménu se mají zasílat na \code{re+shb8ybr70a3@dmarc.postmarkapp.com}.\\
+\code{aspf=r} & SPF Alignment -- ten určuje, jak přísně se musí shodovat doména ověřená pomocí SPF s doménou uvedenou v hlavičce mailu "From", r=relaxed stačí shoda domény 2. řádu.\\
+\code{pct=100} & \\\bottomrule
+\end{tabularx}
+
+\newpage
+\section{DNS: veřejný klíč DKIM}
+V paketech 27 až 37 klient získává veřejný klíč DKIM. Dotazuje se na \code{google._domainkey.python.org}, kde \code{google} je selektor klíče a \code{python.org} doména.
+\begin{zjisteni}
+\field{Protokol aplikační vrstvy}{DNS}
+\field{Transportní protokol a porty}{TCP, klientský port 44723, serverový port 53.}
+\field{Síťová vrstva a adresy}{IPv4, klient \code{192.168.19.131}, DNS server \code{1.0.0.1}.}
+\field{Zabezpečení dat}{DNS přenos je nešifrovaný, DKIM používá asymetrickou kriptografii a přenášený klíč je veřejný, takže jeho expozice nevadí. Utajený je privátní klíč.}
+\end{zjisteni}
+\obr{08_dkim_tok.png}{Třetí TCP spojení. V rámečcích dotaz na DKIM klíč a odpověď.}
+\subsection*{Popis průběhu komunikace}
+\textbf{Navázání (27--29):} Klient odešle SYN, server odpoví SYN/ACK a klient potvrdí spojení ACK.
+
+\textbf{Přenos DNS (30--33):} Klient odešle DNS dotaz, jehož 
+přijetí server potvrdí pomocí ACK. Následně server odešle 
+odpověď obsahující jeden TXT záznam s \textbf{TTL 300 s}, 
+kterou klient rovněž potvrdí pomocí ACK.
+
+\textbf{Ukončení (34--37):} Klient zahájí ukončení spojení 
+odesláním FIN/ACK, jehož přijetí server potvrdí pomocí ACK. 
+Server následně odešle vlastní FIN/PSH/ACK bez dat, který 
+klient rovněž potvrdí pomocí ACK. Tím je třetí TCP spojení 
+ukončeno.
+
+\par\noindent
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt}
+\obr{09_dkim_txt.png}{Detail odpovědi (paket 32): název záznamu, TTL 300 s a délka textu 234 B. Obsah TXT je rozebrán v tabulce zvlášť.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt}
+\subsection*{Obsah datové části}
+\begin{tabularx}{\linewidth}{@{}p{3cm}Y@{}}
+\toprule\textbf{Část záznamu} & \textbf{Význam}\\\midrule
+\code{v=DKIM1} & Verze záznamu DKIM.\\
+\code{k=rsa} & Typ klíče je RSA.\\
+\code{p=MIGf...AQAB} & Veřejný klíč zapsaný v Base64, délka je 1024 bitů\\\bottomrule
+\end{tabularx}
+\end{minipage}\par
+
+Pomocí tohoto veřejného klíče lze ze strany klienta ověřit díky DKIM podpisu, zda nebyly některé hlavičky emailu nebo obsah nepozorovaně změněny.
+
+\newpage
+\section{DHCPv6: přidělení IPv6 adresy}
+V paketech 38 až 41 probíhá přidělení IPv6 adresy pomocí DHCPv6. Klient nejprve hledá server, dostane nabídku a následně požádá o nabízenou adresu.
+\begin{zjisteni}
+\field{Protokol aplikační vrstvy}{DHCPv6}
+\field{Transportní protokol a porty}{UDP, takže netřeba navazovat spojení, klientský port 546, serverový port 547}
+\field{Síťová vrstva a adresy}{IPv6, klient \code{fe80::844f:e916:429d:4215}, server \code{fe80::1}. Klient posílá požadavky na multicast \code{ff02::1:2}}
+\field{Zabezpečení dat}{Zprávy nejsou šifrované. Akorát opatřeno UDP kontrolním součtem, který stejně zabezpečení není}
+\end{zjisteni}
+\obr{10_dhcpv6_tok.png}{Čtyři zprávy DHCPv6. Klient posílá Solicit a Request multicastem, server odpovídá unicastem na link-local adresu klienta.}
+\par\noindent
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt}\raggedright
+\subsection*{Popis průběhu komunikace}
+\textbf{Solicit:} Klient hledá DHCPv6 server. Posílá svůj identifikátor DUID a IA\_NA pro přidělení adresy. Zároveň požaduje adresu DNS serveru a seznam vyhledávacích domén.
+
+\textbf{Advertise:} Server nabízí adresu \code{2001:db8:cafe::14}, posílá svůj DUID, doby platnosti a adresu DNS serveru.
+
+\textbf{Request:} Klient žádá o nabízenou adresu. Přestože zprávu posílá multicastem, vybraný server označuje pomocí Server Identifier.
+
+\textbf{Reply:} Server přidělení adresy potvrzuje a předává DNS server \code{2001:db8:cafe::53}. Vyžádaný seznam vyhledávacích domén v odpovědi není.
+
+Všechny čtyři zprávy mají v tomto záznamu transakční ID \code{0x5ce48c}. V paketech 38 a 41 je navíc volba 65001 s vloženou zprávou se šifrou, která nejspíše souvisí s klíčem na začátku úlohy. 
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt}
+\obr{11_dhcpv6_parametry.png}{Detail Reply (paket 41). V rámečcích: identifikátor IAID a časovače, přidělená IPv6 adresa s dobou platnosti přidělení a DNS server.}
+\end{minipage}\par
+\begin{tabularx}{\linewidth}{@{}p{5cm}p{7cm}Y@{}}
+\toprule\textbf{Parametr} & \textbf{Hodnota} & \textbf{Význam}\\\midrule
+IAID & \code{0a000004} & Identifikátor asociace adresy u klienta.\\
+T1 / T2 & 1800 s / 2880 s & Začátek obnovy Renew / přechod k Rebind při neúspěchu.\\
+Preferred / valid lifetime & 3600 s / 7200 s & Doba preferovaného používání / celková platnost adresy.\\
+Client DUID & \code{0001000127000004000c295af1a0} & Unikátní identifikátor používaný DHCPv6, obsahuje MAC klienta \code{00:0c:29:5a:f1:a0}.\\
+Server DUID & \code{00030001021b0b000004} & DUID-LL, obsahuje MAC serveru \code{02:1b:0b:00:00:04}.\\\bottomrule
+\end{tabularx}
+
+\newpage
+\section{Šifrovaná zpráva}
+Na začátku, v datech ICMP je text \code{The key is:} a za ním klíč v hexadecimálním zápisu. V DHCPv6 volbě 65001 je pak text \code{The cipher message is:} se šifrovanou zprávou a \code{The Initiator vector is:} s inicializačním vektorem. Tyto údaje spolu souvisejí a budu se je snažit použít k dešifrování zprávy.
+\par\noindent
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt}
+\obr{13_klic_icmp.png}{Data prvního ICMP paketu}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\vspace{0pt}
+\obr{12_sifra_dhcpv6.png}{Data DHCPv6 paketu číslo 41}
+\end{minipage}\par
+Z rozsahů hex čísel a 2020 na konci to vypadá, že by klíč mohl být dekódovatelný pomocí ASCII, což se po použití konvertoru ukáže jeko pravda, vychází: \code{Steven Gerrard} a dvě koncové mezery, stejným způsobem jsme našli, že IV odpovídá textu \code{Init Vector no 4}.
+\subsection*{Dešifrování obsahu}
+Název šifry v paketech uveden není. Klíč má 128 bitů, IV i šifrogram mají 16 B, což může odpovídat například šifře se 128bitovým blokem. Samotné délky nám stejně ale o šifře nic moc nemusí říct. Dal jsem na doporučení LLM a vyzkoušel jsem následující šifry a režimy, které těmto délkám odpovídají. Jako první se nabízel AES-128, protože jde o velice běžně používanou šifru. Se stejným klíčem, IV a šifrogramem jsem ze skriptu získal tyto výsledky:
+
+\begin{tabularx}{\linewidth}{@{}p{4.5cm}p{10cm}Y@{}}
+\toprule\textbf{Šifra a režim} & \textbf{Výsledek v hex před odebráním výplně} & \textbf{ASCII}\\\midrule
+AES-128-CBC & \code{4c69766572706f6f6c07070707070707} & \texttt{Liverpool.......}\\
+AES-128-CFB & \code{a47d0a243f26a4d422b9607408fae87a} & \texttt{.\}.\$?\&..".`t...z}\\
+AES-128-OFB & \code{a47d0a243f26a4d422b9607408fae87a} & \texttt{.\}.\$?\&..".`t...z}\\
+AES-128-CTR & \code{a47d0a243f26a4d422b9607408fae87a} & \texttt{.\}.\$?\&..".`t...z}\\
+AES-128-CFB8 & \code{a4b8f8cdc3d03cf31613ddda7cd08801} & \texttt{......<.....|...}\\
+CAMELLIA-128-CBC & \code{b1c13f008691c0f0b0ae97a473b9960a} & \texttt{..?.........s...}\\
+ARIA-128-CBC & \code{5c308826388dedd9b464e4870842c70d} & \texttt{\textbackslash{}0.\&8....d...B..}\\
+SM4-CBC & \code{16e87bbdd7fa4b40507ffdbd2e1c564f} & \texttt{..\{...K@P.....VO}\\
+SEED-CBC & \code{9be5cfebeaf0736d8c18f9eda1153de5} & \texttt{......sm......=.}\\
+\bottomrule
+\end{tabularx}
+
+Jediný smysluplný výsledek vyšel hned u první možnosti \textbf{AES-128-CBC}, kdy text vyšel \textbf{Liverpool} a sedm bajtů \code{07}, které tvoří výplň. Ostatní výsledky čitelnou zprávu nedávají.
+
+\newpage
+\section*{Použité příkazy v Bashi pro dešifrování}
+Nejprve jsem zadal klíč, IV a šifrogram v hex zápisu do proměnných. Příkaz \code{xxd -r -p} převede šifrogram na bajty a uloží jej do \code{sifra.bin}. V poli \code{opts} jsou společné přepínače OpenSSL, aby je nebylo nutné psát pořád dokola: dešifrování, klíč a zachování výplně. 
+
+Na jednotlivých řádcích se pak pomocí OpenSSL zkouší různé šifry a režimy a výsledek je zobrazený pomocí \code{xxd -g 1} v HEX i ASCII.
+{\small
+\begin{verbatim}
+key=53746576656e20476572726172642020
+iv=496e697420566563746f72206e6f2034
+cipher=f1af7928bb6c9ecfc26082a09d461f91
+printf '%s' "$cipher" | xxd -r -p > sifra.bin
+opts=(-d -K "$key" -nopad -provider default)
+
+openssl enc "${opts[@]}" -aes-128-cbc -iv "$iv" < sifra.bin | xxd -g 1
+openssl enc "${opts[@]}" -aes-128-cfb -iv "$iv" < sifra.bin | xxd -g 1
+openssl enc "${opts[@]}" -aes-128-ofb -iv "$iv" < sifra.bin | xxd -g 1
+openssl enc "${opts[@]}" -aes-128-ctr -iv "$iv" < sifra.bin | xxd -g 1
+openssl enc "${opts[@]}" -aes-128-cfb8 -iv "$iv" < sifra.bin | xxd -g 1
+openssl enc "${opts[@]}" -camellia-128-cbc -iv "$iv" < sifra.bin | xxd -g 1
+openssl enc "${opts[@]}" -aria-128-cbc -iv "$iv" < sifra.bin | xxd -g 1
+openssl enc "${opts[@]}" -sm4-cbc -iv "$iv" < sifra.bin | xxd -g 1
+openssl enc "${opts[@]}" -seed-cbc -iv "$iv" < sifra.bin | xxd -g 1
+
+\end{verbatim}}
+\subsection*{Zabezpečení dat}
+Obsah zde není účinně utajen, protože klíč je čitelný v nikterak chráněném ICMP, kde je jediná ochrana v tom že běžného člověka nenapadne zde hledat.
+
+\end{document}

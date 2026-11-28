@@ -1,0 +1,42 @@
+No.	From	To	Protocol	Info	Komentář
+1	192.168.19.131	1.0.0.1	ICMP	Echo request; IPv4 1500 B, DF=1; id=0xa8a7	Test dostupnosti; paket je větší než MTU cesty.
+2	192.168.19.2	192.168.19.131	ICMP	Destination unreachable (3/4); MTU=1280 B	Směrovač paket zahodil, protože DF zakazuje fragmentaci.
+3	192.168.19.131	1.0.0.1	ICMP	Echo request; IPv4 1280 B, DF=1; id=0x6bfd	Nový požadavek už respektuje oznámenou MTU.
+4	1.0.0.1	192.168.19.131	ICMP	Echo reply; id=0x6bfd, seq=1; odpověď na 3	Cíl potvrzuje dostupnost a vrací stejná data.
+5	192.168.19.131	1.0.0.1	TCP	40015 → 53 [SYN]; Seq=0 Len=0	Klient zahajuje TCP spojení.
+6	1.0.0.1	192.168.19.131	TCP	53 → 40015 [SYN, ACK]; Seq=0 Ack=1 Len=0	Server přijímá spojení a potvrzuje SYN.
+7	192.168.19.131	1.0.0.1	TCP	40015 → 53 [ACK]; Seq=1 Ack=1 Len=0	Klient potvrzuje SYN serveru; spojení je navázáno.
+8	192.168.19.131	1.0.0.1	DNS	TXT python.org; ID=0xf907; 40015 → 53	Klient posílá DNS dotaz.
+9	1.0.0.1	192.168.19.131	TCP	53 → 40015 [ACK]; Seq=1 Ack=31 Len=0	Server potvrzuje přijetí dotazu na úrovni TCP.
+10	1.0.0.1	192.168.19.131	DNS	TXT python.org: 13 odpovědí; ID=0xf907	Server vrací 13 TXT záznamů včetně SPF.
+11	192.168.19.131	1.0.0.1	TCP	40015 → 53 [ACK]; Seq=31 Ack=986 Len=0	Klient potvrzuje přijetí odpovědi.
+12	192.168.19.131	1.0.0.1	TCP	40015 → 53 [FIN, ACK]; Seq=31 Ack=986 Len=0	Klient ukončuje svůj směr přenosu.
+13	1.0.0.1	192.168.19.131	TCP	53 → 40015 [ACK]; Seq=986 Ack=32 Len=0	Server potvrzuje FIN klienta.
+14	1.0.0.1	192.168.19.131	TCP	53 → 40015 [FIN, PSH, ACK]; Seq=986 Ack=32 Len=0	Server ukončuje svůj směr; PSH je bez dat.
+15	192.168.19.131	1.0.0.1	TCP	40015 → 53 [ACK]; Seq=32 Ack=987 Len=0	Klient potvrzuje FIN serveru; spojení je uzavřeno.
+16	192.168.19.131	1.0.0.1	TCP	42573 → 53 [SYN]; Seq=0 Len=0	Klient zahajuje TCP spojení.
+17	1.0.0.1	192.168.19.131	TCP	53 → 42573 [SYN, ACK]; Seq=0 Ack=1 Len=0	Server přijímá spojení a potvrzuje SYN.
+18	192.168.19.131	1.0.0.1	TCP	42573 → 53 [ACK]; Seq=1 Ack=1 Len=0	Klient potvrzuje SYN serveru; spojení je navázáno.
+19	192.168.19.131	1.0.0.1	DNS	TXT _dmarc.python.org; ID=0x274e; 42573 → 53	Klient posílá DNS dotaz.
+20	1.0.0.1	192.168.19.131	TCP	53 → 42573 [ACK]; Seq=1 Ack=38 Len=0	Server potvrzuje přijetí dotazu na úrovni TCP.
+21	1.0.0.1	192.168.19.131	DNS	TXT _dmarc.python.org: 1 odpověď; ID=0x274e	Server vrací DMARC politiku p=none.
+22	192.168.19.131	1.0.0.1	TCP	42573 → 53 [ACK]; Seq=38 Ack=143 Len=0	Klient potvrzuje přijetí odpovědi.
+23	192.168.19.131	1.0.0.1	TCP	42573 → 53 [FIN, ACK]; Seq=38 Ack=143 Len=0	Klient ukončuje svůj směr přenosu.
+24	1.0.0.1	192.168.19.131	TCP	53 → 42573 [ACK]; Seq=143 Ack=39 Len=0	Server potvrzuje FIN klienta.
+25	1.0.0.1	192.168.19.131	TCP	53 → 42573 [FIN, PSH, ACK]; Seq=143 Ack=39 Len=0	Server ukončuje svůj směr; PSH je bez dat.
+26	192.168.19.131	1.0.0.1	TCP	42573 → 53 [ACK]; Seq=39 Ack=144 Len=0	Klient potvrzuje FIN serveru; spojení je uzavřeno.
+27	192.168.19.131	1.0.0.1	TCP	44723 → 53 [SYN]; Seq=0 Len=0	Klient zahajuje TCP spojení.
+28	1.0.0.1	192.168.19.131	TCP	53 → 44723 [SYN, ACK]; Seq=0 Ack=1 Len=0	Server přijímá spojení a potvrzuje SYN.
+29	192.168.19.131	1.0.0.1	TCP	44723 → 53 [ACK]; Seq=1 Ack=1 Len=0	Klient potvrzuje SYN serveru; spojení je navázáno.
+30	192.168.19.131	1.0.0.1	DNS	TXT google._domainkey.python.org; ID=0x0a16	Klient posílá DNS dotaz.
+31	1.0.0.1	192.168.19.131	TCP	53 → 44723 [ACK]; Seq=1 Ack=49 Len=0	Server potvrzuje přijetí dotazu na úrovni TCP.
+32	1.0.0.1	192.168.19.131	DNS	TXT google._domainkey.python.org: 1 odpověď	Server vrací veřejný RSA klíč DKIM.
+33	192.168.19.131	1.0.0.1	TCP	44723 → 53 [ACK]; Seq=49 Ack=296 Len=0	Klient potvrzuje přijetí odpovědi.
+34	192.168.19.131	1.0.0.1	TCP	44723 → 53 [FIN, ACK]; Seq=49 Ack=296 Len=0	Klient ukončuje svůj směr přenosu.
+35	1.0.0.1	192.168.19.131	TCP	53 → 44723 [ACK]; Seq=296 Ack=50 Len=0	Server potvrzuje FIN klienta.
+36	1.0.0.1	192.168.19.131	TCP	53 → 44723 [FIN, PSH, ACK]; Seq=296 Ack=50 Len=0	Server ukončuje svůj směr; PSH je bez dat.
+37	192.168.19.131	1.0.0.1	TCP	44723 → 53 [ACK]; Seq=50 Ack=297 Len=0	Klient potvrzuje FIN serveru; spojení je uzavřeno.
+38	fe80::844f:e916:429d:4215	ff02::1:2	DHCPv6	Solicit; 546 → 547; XID=0x5ce48c	Klient hledá server; žádá adresu a DNS, nese šifrogram.
+39	fe80::1	fe80::844f:e916:429d:4215	DHCPv6	Advertise; 547 → 546; 2001:db8:cafe::14	Server nabízí IPv6 adresu, časovače a DNS.
+40	fe80::844f:e916:429d:4215	ff02::1:2	DHCPv6	Request; 546 → 547; 2001:db8:cafe::14	Klient vybírá server a žádá nabízenou adresu.
+41	fe80::1	fe80::844f:e916:429d:4215	DHCPv6	Reply; 547 → 546; 2001:db8:cafe::14	Server potvrzuje přidělení; obsahuje i šifrogram.

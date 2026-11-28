@@ -1,0 +1,116 @@
+{
+  "source": "Wednesday_0800.pcap",
+  "sha256": "62a87a6301606cda21c0bf9162948b07629a37fae5dfafc0ca8aaf051a4279c3",
+  "packets": 41,
+  "dns": [
+    {
+      "frame": 10,
+      "id": "0xf907",
+      "flags": "0x8180",
+      "name": "python.org",
+      "dns_bytes": 983,
+      "records": [
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "888acb5757da46ad83b7e341ec544c64"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "MS=73147F1EC0843C399CF17F586EC6B8EAF8C57961"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "_globalsign-domain-verification=B57sRQpmte4G4w-gavZbVNmmNsMxGp5kcL19UP2599"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "anthropic-domain-verification-x3xt87=cFLP3aL71pAYPZLQR7JKvRhcF"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "google-site-verification=9852CbTRhQ51-9gCUayPbGYqJeBle_MXLb6E4AL_qQk"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "google-site-verification=QALZObrGl2OVG8lWUE40uVSMCAka316yADn9ZfCU5OA"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "google-site-verification=dqhMiMzpbkSyEhgjGKyEOMlEg2tF0MSHD7UN-MYfD-M"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "google-site-verification=w3b8mU3wU6cZ8uSrj3E_5f1frPejJskDpSp_nMWJ99o"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "libera-1298aas"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "openai-domain-verification=dv-VgeNijVDgW7g56UZyGIVyKNr"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "status-page-domain-verification=9y2klhzbxsgk"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "twilio-domain-verification=1c295667813cc0aaae819ed7657818f8"
+        },
+        {
+          "name": "python.org",
+          "ttl": 300,
+          "text": "v=spf1 mx ip4:188.166.95.178/32 ip6:2a03:b0c0:2:d0::71:1 include:stspg-customer.com include:_spf.google.com include:mailgun.org ~all"
+        }
+      ]
+    },
+    {
+      "frame": 21,
+      "id": "0x274e",
+      "flags": "0x8180",
+      "name": "_dmarc.python.org",
+      "dns_bytes": 140,
+      "records": [
+        {
+          "name": "_dmarc.python.org",
+          "ttl": 3600,
+          "text": "v=DMARC1; p=none; pct=100; rua=mailto:re+shb8ybr70a3@dmarc.postmarkapp.com; sp=none; aspf=r;"
+        }
+      ]
+    },
+    {
+      "frame": 32,
+      "id": "0xa16",
+      "flags": "0x8180",
+      "name": "google._domainkey.python.org",
+      "dns_bytes": 293,
+      "records": [
+        {
+          "name": "google._domainkey.python.org",
+          "ttl": 300,
+          "text": "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCOu1HEs6/+K8nD1TgxnDYPE0Pdsj/eLUEEZYbgBzuMGc9G/kdx5RpOhCiEAhju96049GMcWtrYz4xiRSCkHgtsUXKRpC+uMbOzHywr92QM/y7t+UyV59n9w3l73oIoOYa9TvmJ7VDoShtwd8fb2cyaiKybeXIcf6tzOS9WJsugWQIDAQAB"
+        }
+      ]
+    }
+  ],
+  "hidden_option": "The cipher message is: f1af7928bb6c9ecfc26082a09d461f91 The Initiator vector is: 496e697420566563746f72206e6f2034",
+  "aes_key_hex": "53746576656e20476572726172642020",
+  "iv_hex": "496e697420566563746f72206e6f2034",
+  "plaintext": "Liverpool",
+  "dkim_key_bits": 1024,
+  "dkim_exponent": 65537,
+  "checks": "OK"
+}
